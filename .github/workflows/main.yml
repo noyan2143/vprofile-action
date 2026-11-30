@@ -41,25 +41,23 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      # 5. Setup SonarScanner
-      - name: Setup SonarQube
-        uses: warchant/setup-sonar-scanner@v7
-
-      # 6. Run SonarQube Cloud analysis
+     # 5. Run SonarQube Cloud analysis
       - name: SonarQube Scan
-        run: |
-          sonar-scanner \
-            -Dsonar.host.url="${{ secrets.SONAR_URL }}" \
-            -Dsonar.token="${{ secrets.SONAR_TOKEN }}" \
-            -Dsonar.organization="${{ secrets.SONAR_ORGANIZATION }}" \
-            -Dsonar.projectKey="${{ secrets.SONAR_PROJECT_KEY }}" \
-            -Dsonar.sources=src/ \
-            -Dsonar.java.binaries=target/classes \
-            -Dsonar.junit.reportPaths=target/surefire-reports \
-            -Dsonar.java.checkstyle.reportPaths=target/checkstyle-result.xml \
+        uses: SonarSource/sonarqube-scan-action@v6
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.host.url=${{ secrets.SONAR_URL }}
+            -Dsonar.organization=${{ secrets.SONAR_ORGANIZATION }}
+            -Dsonar.projectKey=${{ secrets.SONAR_PROJECT_KEY }}
+            -Dsonar.sources=src/
+            -Dsonar.java.binaries=target/classes
+            -Dsonar.junit.reportPaths=target/surefire-reports
+            -Dsonar.java.checkstyle.reportPaths=target/checkstyle-result.xml
             -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
 
-      # 7. Check SonarQube Quality Gate
+      # 6. Check SonarQube Quality Gate
       - name: SonarQube Quality Gate check
         id: sonarqube-quality-gate-check
         uses: sonarsource/sonarqube-quality-gate-action@master
