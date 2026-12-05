@@ -1,7 +1,7 @@
 FROM maven:3.9-eclipse-temurin-11 AS BUILD_IMAGE
 WORKDIR /app
-COPY ./ .
-RUN mvn clean package -DskipTests
+COPY ./vprofile-project/ .
+RUN mvn -B clean install
 
 
 FROM tomcat:9-jre11
